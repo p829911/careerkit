@@ -14,6 +14,7 @@ import re
 import sys
 
 NUM_RE = re.compile(r"\d")
+VERSION_RE = re.compile(r"(?<![\d.])v?\d+(?:\.\d+){1,3}(?:\+\d+)?(?![\d.])")  # 1.0.24, v0.1 같은 버전은 수치가 아니다
 
 
 # ---------- 점검 ----------
@@ -37,7 +38,7 @@ def check(ev):
             if not m.get("source"):
                 warnings.append(f'{t}: 수치 "{m.get("value")} {m.get("label", "")}" 출처 없음 → 이력서에서 뺌')
         for field in ("result",):
-            if NUM_RE.search(p.get(field, "") or "") and not p.get("metrics"):
+            if NUM_RE.search(VERSION_RE.sub("", p.get(field, "") or "")) and not p.get("metrics"):
                 warnings.append(f"{t}: {field}에 숫자가 있는데 metrics(출처)가 없다 — 사실 확인 필요")
         if p.get("explainable") is False:
             warnings.append(f"{t}: 본인이 설명 못 한다고 표시 → 이력서·포트폴리오에서 뺌")
@@ -156,8 +157,15 @@ footer{margin-top:5rem;font-size:.85rem;color:var(--muted)}
 """
 
 
+HYPHEN_WORD = re.compile(r"(?<=[A-Za-z0-9])-(?=[A-Za-z0-9])")
+
+
 def e(s):
-    return html.escape(str(s or ""))
+    # fail-closed 같은 영단어가 하이픈에서 줄바꿈되지 않게 끊기지 않는 하이픈(U+2011)으로
+    s = str(s or "")
+    if not s.startswith(("http", "mailto:")):
+        s = HYPHEN_WORD.sub("\u2011", s)
+    return html.escape(s)
 
 
 def project_html(p):
@@ -224,7 +232,7 @@ def render_html(ev):
         parts.append("</section>")
     side = [p for p in ev.get("side_projects", []) if visible(p)]
     if side:
-        parts.append('<section><h2>개인 프로젝트</h2><div class="org"><div class="org-meta"><h3>직접 만든 것</h3></div><div>')
+        parts.append(f'<section><h2>개인 프로젝트</h2><div class="org"><div class="org-meta"><h3>{len(side)}개</h3><p>기획부터 출시·운영까지</p></div><div>')
         parts.extend(project_html(p) for p in side)
         parts.append("</div></div></section>")
     for key, title in (("education", "학력"), ("certs", "자격·수상")):
