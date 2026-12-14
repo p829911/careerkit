@@ -83,6 +83,8 @@ def render_md(ev):
                 L += [exp["summary"], ""]
             for p in filter(visible, exp.get("projects", [])):
                 L += project_md(p)
+            if L and L[-1] != "":
+                L.append("")
     side = [p for p in ev.get("side_projects", []) if visible(p)]
     if side:
         L += ["## 개인 프로젝트", ""]
@@ -95,6 +97,10 @@ def render_md(ev):
 
 
 def project_md(p):
+    if p.get("brief"):
+        # 짧은 제출본: 한 줄 요약(제목 · 기간 — 요약)
+        meta = " · ".join(x for x in (p.get("period"), p.get("role")) if x)
+        return [f'- **{p["title"]}** ({meta}) — {p["brief"]}' if meta else f'- **{p["title"]}** — {p["brief"]}']
     head = f'#### {p["title"]}'
     meta = " · ".join(x for x in (p.get("period"), p.get("role")) if x)
     L = [head]
@@ -154,10 +160,12 @@ article h4{margin:0;font-size:1.15rem;letter-spacing:-.01em}
 .metrics span{font-size:.88rem;color:var(--muted)}
 .links{margin:.9rem 0 0;font-size:.92rem}
 .plain{margin:0;padding-left:1.1rem}
+.brief h4{font-size:1.02rem}
+.brief-text{margin:.4rem 0 0;max-width:48rem}
 footer{margin-top:5rem;font-size:.85rem;color:var(--muted)}
 @media (max-width:760px){.wrap{padding:3rem 1.25rem 4rem}h1{font-size:2rem}.org{grid-template-columns:1fr;gap:.75rem}
 .org-meta p{white-space:normal}.par{grid-template-columns:1fr;gap:.1rem}.par dd{margin-bottom:.6rem}}
-@media print{.wrap{padding:0;max-width:none}section{margin-top:2rem}article{break-inside:avoid}a{color:inherit;text-decoration:none}}
+@page{size:A4;margin:14mm 14mm}@media print{html{font-size:11px}body{font-size:1rem;line-height:1.5}.skills{grid-template-columns:repeat(3,1fr);gap:.5rem 1.5rem}.wrap{padding:0;max-width:none}h1{font-size:20pt}.headline{font-size:11pt}header{padding-bottom:1rem}.summary{margin-top:1rem;max-width:none}section{margin-top:1.4rem}h2{margin-bottom:.6rem}.org{grid-template-columns:9rem 1fr;gap:1rem;padding-bottom:1rem}.org+.org{padding-top:1rem}article{padding-bottom:.8rem}article+article{padding-top:.8rem}.par{margin-top:.5rem;max-width:none;grid-template-columns:3.5rem 1fr}.metrics{gap:1rem;margin-top:.5rem}.metrics strong{font-size:11pt}.stack{margin-top:.4rem}.stack li{font-size:8pt}.links{display:none}.brief h4{font-size:10pt}.brief-text{margin-top:.15rem}article.brief{break-inside:avoid}article{break-inside:auto}.par div,.metrics{break-inside:avoid}a{color:inherit;text-decoration:none}footer{margin-top:1.5rem}}
 """
 
 
@@ -186,6 +194,10 @@ PLACEHOLDER_RE = re.compile(r"확인 필요|본인 답변|TODO|TBD|\?\?|미확�
 
 
 def project_html(p, prefixes=()):
+    if p.get("brief"):
+        meta = " · ".join(x for x in (p.get("period"), p.get("role")) if x)
+        return (f'<article class="brief" id="{e(p.get("id", ""))}"><h4>{e(p["title"])}</h4>'
+                + (f'<p class="pmeta">{e(meta)}</p>' if meta else "") + f'<p class="brief-text">{e(p["brief"])}</p></article>')
     out = [f'<article id="{e(p.get("id", ""))}"><h4>{e(p["title"])}</h4>']
     meta = " · ".join(x for x in (p.get("period"), p.get("role")) if x)
     if meta:
