@@ -101,13 +101,16 @@ def plan_md(iv, qs):
         days = None
     must = [q for q in qs if q.get("priority") in ("mine", "must")]
     rest = [q for q in qs if q.get("priority") not in ("mine", "must")]
-    if days is None or days <= 0:
-        L += ["면접일이 없거나 지났다. 하루 5문항씩, 지뢰·반드시 깊게부터.", ""]
-        days = max(1, -(-len(qs) // 5))
-    # 반드시 깊게 문항이 면접 전날까지 3번 돌도록 하루 분량을 역산
     rounds = 3
-    per_day = max(3, -(-(len(must) * rounds + len(rest)) // max(1, days - 1)))
-    L += [f"남은 날: {days}일 · 하루 약 {per_day}문항(지뢰·반드시 깊게는 {rounds}회 반복)", ""]
+    if days is None or days <= 0:
+        # 면접일이 없으면 하루 5문항 고정, 한 바퀴 도는 날 수만 알려준다
+        per_day = 5
+        L += [f"면접일이 없거나 지났다. 하루 {per_day}문항씩, 지뢰·반드시 깊게부터 — 한 바퀴 약 {-(-len(qs) // per_day)}일.",
+              "면접일이 잡히면 interview.json target.interview_date 를 넣고 다시 만든다.", ""]
+    else:
+        # 반드시 깊게 문항이 면접 전날까지 3번 돌도록 하루 분량을 역산
+        per_day = max(3, -(-(len(must) * rounds + len(rest)) // max(1, days - 1)))
+        L += [f"남은 날: {days}일 · 하루 약 {per_day}문항(지뢰·반드시 깊게는 {rounds}회 반복)", ""]
     notes = sorted({q["note"] for q in qs if q.get("note")})
     if notes:
         L += ["## 먼저 읽을 노트", ""] + [f"- {n}" for n in notes] + [""]
