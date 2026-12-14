@@ -41,3 +41,8 @@
 - 커밋 수·잔디 같은 활동량은 성과로 쓰지 않는다(부록 정도).
 - 기억 안 나는 수치는 지어내지 말고 "바뀐 상태"로 쓰거나 "약 N"으로 쓰고 source에 근거를 적는다.
 - `python3 scripts/render.py --check-only`로 점검한 뒤 렌더한다.
+
+## 포트폴리오 근거 링크
+- 포트폴리오는 `sources` 중 **남이 열 수 있는 주소만** "근거" 링크로 건다. 기본은 본인 GitHub(`person.contacts.github`)로 시작하는 주소만.
+- 회사 비공개 저장소·사내 노션 링크는 채용 담당자가 열 수 없고 내부 저장소 이름·PR 번호만 드러나므로 걸지 않는다. 공개 블로그 글 등을 더 걸려면 최상위에 `"public_link_prefixes": ["https://github.com/me/", "https://me.tistory.com/"]`.
+- `role`·`period` 등 화면에 나가는 칸에 "확인 필요·본인 답변·TODO" 같은 작업 메모가 남아 있으면 `render.py`가 오류로 멈춘다. 확인 여부는 `confidence`에만 적는다.

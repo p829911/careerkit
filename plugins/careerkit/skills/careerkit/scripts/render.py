@@ -42,6 +42,10 @@ def check(ev):
                 warnings.append(f"{t}: {field}에 숫자가 있는데 metrics(출처)가 없다 — 사실 확인 필요")
         if p.get("explainable") is False:
             warnings.append(f"{t}: 본인이 설명 못 한다고 표시 → 이력서·포트폴리오에서 뺌")
+        shown = " ".join(str(p.get(k) or "") for k in ("title", "period", "role", "problem", "action", "result"))
+        m = PLACEHOLDER_RE.search(shown)
+        if m:
+            errors.append(f"{t}: 제출 문서에 작업 메모 '{m.group(0)}'가 남아 있다 — 확인해서 지운다")
         if not p.get("sources"):
             warnings.append(f"{t}: sources 없음(커밋·PR·문서 링크를 하나 이상 권장)")
     return errors, warnings
@@ -168,7 +172,20 @@ def e(s):
     return html.escape(s)
 
 
-def project_html(p):
+def public_prefixes(ev):
+    # 포트폴리오에 '근거' 링크로 거는 건 남이 열 수 있는 주소뿐이다.
+    # 기본값 = 본인 GitHub 주소. 회사 비공개 저장소·사내 노션은 열리지도 않고 내부 이름만 드러난다.
+    pre = ev.get("public_link_prefixes")
+    if pre is None:
+        gh = (ev.get("person", {}).get("contacts") or {}).get("github")
+        pre = [gh.rstrip("/") + "/"] if gh else []
+    return tuple(pre)
+
+
+PLACEHOLDER_RE = re.compile(r"확인 필요|본인 답변|TODO|TBD|\?\?|미확인")
+
+
+def project_html(p, prefixes=()):
     out = [f'<article id="{e(p.get("id", ""))}"><h4>{e(p["title"])}</h4>']
     meta = " · ".join(x for x in (p.get("period"), p.get("role")) if x)
     if meta:
@@ -186,7 +203,7 @@ def project_html(p):
     if p.get("link"):
         links.append(f'<a href="{e(p["link"])}">결과물 보기</a>')
     for s in p.get("sources", [])[:3]:
-        if str(s).startswith("http"):
+        if prefixes and str(s).startswith(prefixes):
             links.append(f'<a href="{e(s)}">근거</a>')
     if links:
         out.append(f'<p class="links">{" · ".join(links)}</p>')
@@ -196,6 +213,7 @@ def project_html(p):
 
 def render_html(ev):
     per = ev["person"]
+    pre = public_prefixes(ev)
     parts = ['<!doctype html><html lang="ko"><head><meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width,initial-scale=1">',
              f'<title>{e(per["name"])} · 포트폴리오</title>',
@@ -227,13 +245,13 @@ def render_html(ev):
                          f'<p>{e(exp.get("role"))}</p><p>{e(exp.get("period"))}</p></div><div>')
             if exp.get("summary"):
                 parts.append(f'<p class="org-summary">{e(exp["summary"])}</p>')
-            parts.extend(project_html(p) for p in exp.get("projects", []) if visible(p))
+            parts.extend(project_html(p, pre) for p in exp.get("projects", []) if visible(p))
             parts.append("</div></div>")
         parts.append("</section>")
     side = [p for p in ev.get("side_projects", []) if visible(p)]
     if side:
         parts.append(f'<section><h2>개인 프로젝트</h2><div class="org"><div class="org-meta"><h3>{len(side)}개</h3><p>기획부터 출시·운영까지</p></div><div>')
-        parts.extend(project_html(p) for p in side)
+        parts.extend(project_html(p, pre) for p in side)
         parts.append("</div></div></section>")
     for key, title in (("education", "학력"), ("certs", "자격·수상")):
         if ev.get(key):
