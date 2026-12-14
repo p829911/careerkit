@@ -14,7 +14,7 @@ metadata:
 경력기술서(`resume.md`), 포트폴리오(`portfolio.html`), 예상 면접 질문·공부 노트·Anki 카드를 만든다.
 **모든 문장은 근거가 있어야 한다. 없는 경험·수치는 만들지 않는다.**
 
-스크립트는 Python 표준 라이브러리 + `git`·`gh`만 쓴다. 경로의 `SK`는 이 스킬 폴더.
+스크립트는 Python 표준 라이브러리 + `git`·`gh`만 쓴다. 경로의 `SK`는 이 SKILL.md가 있는 폴더(절대 경로로 바꿔 실행).
 작업 폴더 기본값 `~/careerkit/` (`raw/` 수집 원본, `evidence.json` 근거 표, `out/` 산출물).
 
 ## 0. 시작 고지와 동의 (건너뛰지 않는다)
@@ -26,6 +26,8 @@ metadata:
 고른 내용을 `~/careerkit/sources.md`에 적어 둔다.
 
 ## 1. 수집
+**셸·git이 없는 환경(claude.ai 등)**: 사용자에게 자기 PC에서 아래 `collect_git.py`를 돌려 나온 `git.json`, 또는 기존 이력서·`git log --author=<이메일> --format='%ad %s' --date=short` 출력을 올려 달라고 한다. 올라온 파일로 2단계부터 진행하고, 산출물은 파일로 돌려준다.
+
 ```bash
 python3 SK/scripts/collect_git.py --root <폴더> [--repo <경로>] [--author <이메일>] [--exclude <회사저장소>] [--since 2022-01-01]
 python3 SK/scripts/collect_github.py [--include-private] [--exclude-owner <회사조직>]

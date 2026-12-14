@@ -1,0 +1,14 @@
+{
+  "name": "careerkit-p829911",
+  "description": "careerkit — 개발자 이력서·포트폴리오·면접 준비",
+  "owner": {
+    "name": "p829911"
+  },
+  "plugins": [
+    {
+      "name": "careerkit",
+      "source": "./plugins/careerkit",
+      "description": "작업 기록으로 경력기술서·포트폴리오·면접 질문·공부 노트·Anki 카드 만들기"
+    }
+  ]
+}
